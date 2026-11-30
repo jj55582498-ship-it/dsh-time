@@ -1,5 +1,5 @@
 {
-  "name": "dsh-time",
+  "name": "@jj55582498/dsh-time",
   "version": "1.0.0",
   "description": "抹除模式：AI 回复完亮起倒计时，每 0.2 秒往前删一个字，删完 AI 再删玩家，循环清空并防 F5 诈尸。",
   "license": "SEE LICENSE IN LICENSE",
@@ -37,5 +37,14 @@
   },
   "engines": {
     "node": ">=22.16.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jj55582498-ship-it/dsh-time.git"
+  },
+  "homepage": "https://github.com/jj55582498-ship-it/dsh-time#readme",
+  "bugs": {
+    "url": "https://github.com/jj55582498-ship-it/dsh-time/issues"
+  },
+  "author": "jj55582498"
 }
