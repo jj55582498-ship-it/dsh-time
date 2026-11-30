@@ -1,0 +1,7 @@
+# 抹除模式：宿主钩子按 preset `time` 认会话。
+- insert:
+    - id: dsh-time
+      name: dsh-time
+      config:
+        # 只认这个 preset 的会话
+        agentPreset: time
