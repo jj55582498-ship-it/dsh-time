@@ -53,9 +53,9 @@ window.__ModuleLoader__.load({
       badge = document.createElement('div')
       badge.dataset.dshTimeBadge = 'true'
       badge.style.cssText = [
-        'position:fixed', 'top:16px', 'right:20px', 'z-index:2147483645',
+        'position:fixed', 'top:88px', 'right:20px', 'z-index:2147483645',
         'padding:8px 14px', 'border-radius:999px',
-        'background:rgba(15,23,42,0.9)', 'color:#fef08a',
+        'background:rgba(15,23,42,0.92)', 'color:#fef08a',
         'border:1px solid rgba(250,204,21,0.45)',
         'box-shadow:0 10px 28px rgba(0,0,0,0.4)',
         'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif',
@@ -74,8 +74,18 @@ window.__ModuleLoader__.load({
 
     function findMessageBubbles(role) {
       const selectors = role === 'assistant'
-        ? ['[data-message-role="assistant"]', '[data-role="assistant"]', '.message-assistant']
-        : ['[data-message-role="user"]', '[data-role="user"]', '.message-user']
+        ? [
+            '[data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]):not([data-turn-process-hidden="true"])',
+            '[data-chat-flow-kind="assistant-step"]',
+            '[data-message-role="assistant"]',
+            '.message-assistant',
+          ]
+        : [
+            '[data-chat-flow-kind="user"]',
+            '[class*="userRow"]',
+            '[data-message-role="user"]',
+            '.message-user',
+          ]
       for (const sel of selectors) {
         const list = [...document.querySelectorAll(sel)].filter((el) => el.dataset.dshTimeErased !== '1')
         if (list.length > 0) return list
@@ -85,11 +95,19 @@ window.__ModuleLoader__.load({
 
     function textNodesOf(root) {
       const nodes = []
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement
+          if (parent && parent.closest('button, [role="button"], [class*="actions"], time')) {
+            return NodeFilter.FILTER_REJECT
+          }
+          return node.textContent && node.textContent.length > 0
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_SKIP
+        },
+      })
       let n
-      while ((n = walker.nextNode())) {
-        if (n.textContent && n.textContent.length > 0) nodes.push(n)
-      }
+      while ((n = walker.nextNode())) nodes.push(n)
       return nodes
     }
 
@@ -111,10 +129,19 @@ window.__ModuleLoader__.load({
       return false
     }
 
-    function hideBubble(el) {
+    function hideBubble(el, alsoHideTurn = false) {
       if (!el) return
       el.dataset.dshTimeErased = '1'
       el.style.display = 'none'
+      if (alsoHideTurn) {
+        const turn = el.getAttribute?.('data-chat-turn')
+        if (turn) {
+          for (const row of document.querySelectorAll(`[data-chat-turn="${turn}"]`)) {
+            row.dataset.dshTimeErased = '1'
+            row.style.display = 'none'
+          }
+        }
+      }
     }
 
     function applyErasedCount(count) {
@@ -145,7 +172,7 @@ window.__ModuleLoader__.load({
           remaining = targetEl ? countChars(targetEl) : 0
           if (remaining > 0) return true
         }
-        hideBubble(targetEl)
+        hideBubble(targetEl, true)
         void api.commitErase({ sessionId, count: 1 }).catch(() => {})
         // 玩家对话删完 -> 回到更早一轮的 AI 对话，重新计算计时器
         phase = 'assistant'
