@@ -1,6 +1,6 @@
 {
   "name": "@jj55582498/dsh-time",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "抹除模式：AI 回复完亮起倒计时，每 0.2 秒往前删一个字，删完 AI 再删玩家，循环清空并防 F5 诈尸。",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -36,7 +36,8 @@
     }
   },
   "engines": {
-    "node": ">=22.16.0"
+    "node": ">=22.16.0",
+    "dsh": ">=0.2.2-rc.3 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"
   },
   "repository": {
     "type": "git",
